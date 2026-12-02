@@ -1,48 +1,64 @@
 export default function Hero() {
   return (
-    <section className="bg-[#eae4d9]">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-8 py-24 md:grid-cols-2">
+    <section className="relative overflow-hidden bg-[#172d27] text-[#f5f0e6]">
+      <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full border border-white/10"></div>
+      <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border border-white/10"></div>
+
+      <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-8 py-24 md:grid-cols-2 md:py-32">
         <div>
-          <span className="text-xs font-bold uppercase tracking-[0.3em] text-amber-800">
-            Conhecimento sem limites
+          <span className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.3em] text-[#d5ae70]">
+            <span className="h-px w-10 bg-[#d5ae70]"></span>
+            Um mundo de possibilidades
           </span>
 
-          <h2 className="mt-6 text-5xl font-semibold leading-tight text-stone-900 md:text-6xl">
-            Histórias que
-            <br />
-            merecem ser
-            <br />
-            descobertas.
-          </h2>
+          <h1 className="mt-8 max-w-xl font-serif text-5xl leading-[1.15] md:text-7xl">
+            Cada livro abre uma nova <span className="italic text-[#d5ae70]">porta.</span>
+          </h1>
 
-          <p className="mt-6 max-w-md text-base leading-7 text-stone-600">
-            Explore um universo de livros, autores e ideias em um só lugar.
-            Sua próxima leitura começa aqui.
+          <p className="mt-7 max-w-md text-base leading-8 text-white/60">
+            Descubra histórias extraordinárias, explore novos conhecimentos
+            e encontre sua próxima grande leitura na Lumi.
           </p>
 
-          <a
-            href="#acervo"
-            className="mt-8 inline-block bg-stone-900 px-7 py-4 text-sm font-semibold text-white transition hover:bg-amber-800"
-          >
-            Explorar acervo
-          </a>
+          <div className="mt-10 flex flex-wrap items-center gap-6">
+            <a
+              href="#acervo"
+              className="bg-[#d5ae70] px-8 py-4 text-sm font-bold text-[#172d27] transition duration-300 hover:bg-white hover:-translate-y-1"
+            >
+              Explorar biblioteca →
+            </a>
+
+            <span className="text-xs tracking-widest text-white/50">
+              CONHECIMENTO PARA TODOS
+            </span>
+          </div>
         </div>
 
-        <div className="flex justify-center">
-          <div className="flex h-80 w-72 rotate-3 items-center justify-center bg-[#b68d62] p-8 shadow-2xl md:h-96 md:w-80">
-            <div className="flex h-full w-full flex-col justify-between border border-white/50 p-6 text-center text-white">
-              <span className="text-xs uppercase tracking-[0.3em]">
-                Lumi apresenta
-              </span>
+        <div className="relative flex justify-center">
+          <div className="absolute h-80 w-80 rounded-full bg-[#d5ae70]/10 blur-3xl"></div>
 
-              <span className="text-4xl font-serif leading-tight">
-                O prazer de descobrir
-              </span>
-
-              <span className="text-xs uppercase tracking-widest">
-                Biblioteca digital
+          <div className="relative flex h-[420px] w-[290px] rotate-[-5deg] flex-col justify-between border border-white/20 bg-[#b17c4c] p-8 shadow-2xl transition duration-500 hover:rotate-0 hover:scale-105">
+            <div className="border-b border-white/30 pb-5">
+              <span className="text-xs uppercase tracking-[0.3em] text-white/80">
+                Lumi Editorial
               </span>
             </div>
+
+            <div>
+              <span className="text-xs uppercase tracking-[0.3em] text-white/70">
+                Coleção especial
+              </span>
+
+              <h2 className="mt-5 font-serif text-5xl leading-tight text-white">
+                O poder das histórias
+              </h2>
+
+              <div className="mt-6 h-1 w-16 bg-[#e5c58e]"></div>
+            </div>
+
+            <span className="text-xs uppercase tracking-[0.3em] text-white/80">
+              Descubra. Leia. Imagine.
+            </span>
           </div>
         </div>
       </div>
