@@ -43,33 +43,18 @@ export default function BookModal({
           ×
         </button>
 
-        {/* Capa */}
+        {/* Capa real */}
         <div
           className="relative flex min-h-[420px] items-center justify-center overflow-hidden p-10"
           style={{ backgroundColor: livro.cor }}
         >
-          <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full border border-white/20" />
-          <div className="absolute -bottom-20 -right-20 h-64 w-64 rounded-full border border-white/20" />
-
-          <div className="relative flex h-[340px] w-full max-w-[260px] flex-col justify-between border border-white/40 p-7 text-center text-white shadow-2xl transition duration-500 hover:rotate-2 hover:scale-105">
-            <span className="text-xs uppercase tracking-[0.3em]">
-              Lumi Collection
-            </span>
-
-            <div>
-              <div className="mx-auto mb-6 h-px w-14 bg-white/70" />
-
-              <h2 className="font-serif text-4xl leading-tight">
-                {livro.titulo}
-              </h2>
-
-              <div className="mx-auto mt-6 h-px w-14 bg-white/70" />
-            </div>
-
-            <span className="text-xs tracking-widest">
-              {livro.autor}
-            </span>
-          </div>
+          {livro.capa && (
+            <img
+              src={livro.capa}
+              alt={`Capa de ${livro.titulo}`}
+              className="relative z-10 max-h-[420px] max-w-full object-contain shadow-2xl transition duration-500 hover:scale-105"
+            />
+          )}
         </div>
 
         {/* Informações */}
@@ -87,7 +72,8 @@ export default function BookModal({
           </h2>
 
           <p className="mt-4 text-sm text-stone-500">
-            Uma obra de <strong className="text-[#53635b]">{livro.autor}</strong>
+            Uma obra de{" "}
+            <strong className="text-[#53635b]">{livro.autor}</strong>
           </p>
 
           <div className="my-8 h-px w-full bg-[#e5ded2]" />

@@ -1,3 +1,4 @@
+
 import livros from "../data/livros";
 import BookCard from "./BookCard";
 
@@ -8,25 +9,38 @@ export default function BookList({
   alternarFavorito,
   mostrarFavoritos,
   abrirLivro,
+  ordenacao,
 }) {
-  const livrosFiltrados = livros.filter((livro) => {
-    const correspondeCategoria =
-      categoriaSelecionada === "Todos" ||
-      livro.categoria === categoriaSelecionada;
+  const livrosFiltrados = livros
+    .filter((livro) => {
+      const correspondeCategoria =
+        categoriaSelecionada === "Todos" ||
+        livro.categoria === categoriaSelecionada;
 
-    const correspondePesquisa =
-      livro.titulo.toLowerCase().includes(pesquisa.toLowerCase()) ||
-      livro.autor.toLowerCase().includes(pesquisa.toLowerCase());
+      const correspondePesquisa =
+        livro.titulo.toLowerCase().includes(pesquisa.toLowerCase()) ||
+        livro.autor.toLowerCase().includes(pesquisa.toLowerCase());
 
-    const correspondeFavorito =
-      !mostrarFavoritos || favoritos.includes(livro.id);
+      const correspondeFavorito =
+        !mostrarFavoritos || favoritos.includes(livro.id);
 
-    return (
-      correspondeCategoria &&
-      correspondePesquisa &&
-      correspondeFavorito
-    );
-  });
+      return (
+        correspondeCategoria &&
+        correspondePesquisa &&
+        correspondeFavorito
+      );
+    })
+    .sort((a, b) => {
+      if (ordenacao === "titulo") {
+        return a.titulo.localeCompare(b.titulo, "pt-BR");
+      }
+
+      if (ordenacao === "autor") {
+        return a.autor.localeCompare(b.autor, "pt-BR");
+      }
+
+      return a.id - b.id;
+    });
 
   return (
     <section id="acervo" className="mx-auto max-w-7xl px-8 pb-24">
