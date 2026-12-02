@@ -43,7 +43,10 @@ export default function BookList({
     });
 
   return (
-    <section id="acervo" className="mx-auto max-w-7xl px-8 pb-24">
+    <section
+      id="acervo"
+      className="w-full px-6 pb-24 sm:px-8 xl:px-12 2xl:px-16"
+    >
       <div className="mb-10 flex flex-col justify-between gap-4 border-b border-[#ded7ca] pb-5 sm:flex-row sm:items-end">
         <div>
           <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#a47743]">
@@ -63,7 +66,7 @@ export default function BookList({
       </div>
 
       {livrosFiltrados.length > 0 ? (
-        <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-7 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {livrosFiltrados.map((livro) => (
             <BookCard
               key={livro.id}
