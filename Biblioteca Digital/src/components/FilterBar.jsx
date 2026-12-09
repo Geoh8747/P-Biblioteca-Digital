@@ -1,66 +1,26 @@
+export default function FilterBar({ genres, activeGenre, onChangeGenre }) {
+return (
+<section aria-label="Filtros por gênero" className="mb-7">
+<h2 className="mb-3 text-lg font-bold text-[#28352b] dark:text-[#f5f0e4]">
+Explore por gênero
+</h2>
+<div className="flex flex-wrap gap-2">
+{genres.map((genre) => (
+<button
+key={genre}
+type="button"
+aria-pressed={activeGenre === genre}
+onClick={() => onChangeGenre(genre)}
 
-const categorias = [
-  { nome: "Todos", icone: "✦" },
-  { nome: "Fantasia", icone: "✧" },
-  { nome: "Clássico", icone: "❖" },
-  { nome: "Ficção", icone: "◈" },
-  { nome: "Romance", icone: "♡" },
-];
+className={`rounded-full px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5 focus-
+visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c77953] ${
 
-export default function FilterBar({
-  categoriaSelecionada,
-  setCategoriaSelecionada,
-}) {
-  return (
-    <section className="mx-auto max-w-7xl px-8 py-8">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-[0.3em] text-[#172d27]">
-            Explore por categoria
-          </span>
-
-          <p className="mt-2 text-sm text-stone-500">
-            Encontre livros pelo seu estilo favorito.
-          </p>
-        </div>
-
-        <span className="text-xs text-stone-400">
-          {categorias.length - 1} categorias
-        </span>
-      </div>
-
-      <div className="flex flex-wrap gap-4">
-        {categorias.map((categoria) => {
-          const selecionada =
-            categoriaSelecionada === categoria.nome;
-
-          return (
-            <button
-              key={categoria.nome}
-              onClick={() =>
-                setCategoriaSelecionada(categoria.nome)
-              }
-              className={`flex items-center gap-3 rounded-full border px-7 py-3.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${
-                selecionada
-                  ? "border-[#172d27] bg-[#172d27] text-white shadow-md"
-                  : "border-[#ded7ca] bg-white text-[#53635b] hover:border-[#a47743] hover:text-[#a47743]"
-              }`}
-            >
-              <span
-                className={
-                  selecionada
-                    ? "text-[#d5ae70]"
-                    : "text-[#a47743]"
-                }
-              >
-                {categoria.icone}
-              </span>
-
-              {categoria.nome}
-            </button>
-          );
-        })}
-      </div>
-    </section>
-  );
+activeGenre === genre
+? "bg-[#40513e] text-white"
+: "bg-[#e8e5d8] text-[#40513e] hover:bg-[#d9d7c7] dark:bg-[#39483b] dark:text-[#f5f0e4] dark:hover:bg-[#4b5b4c]"
+}`} > {genre}
+</button> ))}
+</div>
+</section>
+);
 }

@@ -1,106 +1,106 @@
 
-export default function BookCard({
-  livro,
-  favorito,
-  alternarFavorito,
-  abrirLivro,
-}) {
+import { useState } from "react";
+
+export default function BookCard({ book, isLoaned, onLoan }) {
+  const [availability, setAvailability] = useState("idle");
+
+  function checkAvailability() {
+    setAvailability("loading");
+
+    new Promise((resolve) => {
+      setTimeout(() => {
+        resolve(book.available && !isLoaned);
+      }, 700);
+    }).then((isAvailable) => {
+      setAvailability(isAvailable ? "available" : "unavailable");
+    });
+  }
+
+  const canBorrow = book.available && !isLoaned;
+
   return (
-    <article className="group animate-[fadeInUp_0.6s_ease-out_both]">
-      <div
-        onClick={() => abrirLivro(livro)}
-        className="relative flex h-[410px] cursor-pointer items-center justify-center overflow-hidden p-7 shadow-sm transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl"
-        style={{ backgroundColor: livro.cor }}
-      >
-        <div className="absolute inset-0 bg-black/5 transition group-hover:bg-black/15" />
+    <article className="group flex h-full flex-col rounded-2xl border border-[#c9c3b3] bg-[#f5f1e7] p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg dark:border-[#465247] dark:bg-[#263329]">
 
-        <span className="absolute left-5 top-5 z-10 text-[10px] font-bold uppercase tracking-[0.25em] text-white/70">
-          Lumi Collection
-        </span>
+      {/* Capa original do livro */}
+      <div className="mb-5 flex h-56 items-center justify-center overflow-hidden rounded-xl bg-[#ded8c9] dark:bg-[#39483b]">
+        <img
+          src={book.cover}
+          alt={`Capa do livro ${book.title}`}
+          className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
+          loading="lazy"
+          onError={(event) => {
+            event.currentTarget.style.display = "none";
+          }}
+        />
+      </div>
 
-        {livro.capa ? (
-          <img
-            src={livro.capa}
-            alt={`Capa do livro ${livro.titulo}`}
-            className="relative z-0 h-full max-w-full object-contain shadow-2xl transition-transform duration-700 group-hover:scale-105"
-            onError={(e) => {
-              e.currentTarget.style.display = "none";
-            }}
-          />
-        ) : (
-          <div className="relative z-0 flex h-full w-full flex-col justify-between border border-white/40 p-5 text-center text-white">
-            <span className="text-xs uppercase tracking-[0.2em]">
-              Edição especial
-            </span>
-            <h3 className="font-serif text-3xl leading-tight">
-              {livro.titulo}
-            </h3>
-            <span className="text-xs tracking-widest">
-              {livro.autor}
-            </span>
-          </div>
+      <div className="flex-1">
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#875438] dark:text-[#e0ad83]">
+          {book.genre}
+        </p>
+
+        <h3 className="text-lg font-bold leading-snug text-[#28352b] dark:text-[#f5f0e4]">
+          {book.title}
+        </h3>
+
+        <p className="mt-1 text-sm text-[#505c50] dark:text-[#c3cbbf]">
+          {book.author}
+        </p>
+
+        <p className="mt-3 text-sm text-[#505c50] dark:text-[#c3cbbf]">
+          {book.pages} páginas
+        </p>
+      </div>
+
+      <div className="mt-4 space-y-2 border-t border-[#d3cbbb] pt-3 dark:border-[#465247]">
+
+        {availability === "loading" && (
+          <p className="text-sm font-semibold text-[#805b36] dark:text-[#e5c18e]" role="status">
+            Consultando disponibilidade...
+          </p>
+        )}
+
+        {availability === "available" && (
+          <p className="text-sm font-semibold text-green-800 dark:text-green-300">
+            Livro disponível!
+          </p>
+        )}
+
+        {availability === "unavailable" && (
+          <p className="text-sm font-semibold text-red-800 dark:text-red-300">
+            Livro emprestado ou indisponível.
+          </p>
+        )}
+
+        {isLoaned && (
+          <p className="text-sm font-semibold text-red-800 dark:text-red-300">
+            Este livro está emprestado por você.
+          </p>
         )}
 
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            alternarFavorito(livro.id);
-          }}
-          aria-label={
-            favorito ? "Remover dos favoritos" : "Adicionar aos favoritos"
-          }
-          className={`absolute right-5 top-5 z-20 flex h-11 w-11 items-center justify-center rounded-full text-2xl shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-110 ${
-            favorito
-              ? "bg-white text-red-500"
-              : "bg-black/40 text-white hover:bg-white hover:text-red-500"
-          }`}
+          type="button"
+          onClick={() => onLoan(book)}
+          disabled={!canBorrow}
+          className="w-full rounded-lg bg-[#40513e] px-4 py-2 font-semibold text-white transition hover:bg-[#30402f] disabled:cursor-not-allowed disabled:bg-[#858b7d] dark:disabled:bg-[#596458]"
         >
-          {favorito ? "♥" : "♡"}
+          {isLoaned
+            ? "Já emprestado por você"
+            : !book.available
+              ? "Indisponível para empréstimo"
+              : "Emprestar livro"}
         </button>
-
-        <div className="absolute bottom-0 left-0 right-0 translate-y-full bg-[#172d27]/95 py-4 text-center text-xs font-bold uppercase tracking-[0.2em] text-white backdrop-blur-sm transition-transform duration-300 group-hover:translate-y-0">
-          Explorar esta obra →
-        </div>
-      </div>
-
-      <div className="relative pt-5">
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#a47743]">
-            {livro.categoria}
-          </span>
-
-          <span className="text-xs text-stone-400">
-            Nº {String(livro.id).padStart(2, "0")}
-          </span>
-        </div>
 
         <button
-          onClick={() => abrirLivro(livro)}
-          className="mt-3 block text-left font-serif text-2xl leading-tight text-[#172d27] transition-colors duration-300 hover:text-[#a47743]"
+          type="button"
+          onClick={checkAvailability}
+          disabled={availability === "loading"}
+          className="w-full rounded-lg border border-[#65765e] bg-[#e5e4d6] px-4 py-2 font-semibold text-[#30402f] transition hover:bg-[#d4d9c8] disabled:cursor-wait disabled:opacity-60 dark:border-[#687967] dark:bg-[#39483b] dark:text-[#f5f0e4] dark:hover:bg-[#4a5a4a]"
         >
-          {livro.titulo}
+          Ver disponibilidade
         </button>
-
-        <p className="mt-2 text-sm text-stone-500">
-          {livro.autor}
-        </p>
-
-        <div className="mt-5 flex items-center justify-between border-t border-[#e5ded2] pt-4">
-          <button
-            onClick={() => abrirLivro(livro)}
-            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#172d27] transition-all duration-300 hover:gap-4 hover:text-[#a47743]"
-          >
-            Ver detalhes <span>→</span>
-          </button>
-
-          <button
-            onClick={() => alternarFavorito(livro.id)}
-            className="text-xs font-semibold text-stone-400 transition hover:text-red-500"
-          >
-            {favorito ? "♥ Salvo" : "♡ Salvar"}
-          </button>
-        </div>
       </div>
     </article>
   );
 }
+

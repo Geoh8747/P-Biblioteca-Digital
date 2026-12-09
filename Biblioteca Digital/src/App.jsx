@@ -1,136 +1,80 @@
+import { useMemo, useState } from "react";
+import { books, genres } from "./data/books.js";
+import { emit } from "./lib/eventBus.js";
+import Header from "./components/Header.jsx";
+import FilterBar from "./components/FilterBar.jsx";
+import BookGrid from "./components/BookGrid.jsx";
+import LoanPanel from "./components/LoanPanel.jsx";
+import ReservationForm from "./components/ReservationForm.jsx";
+import ActivityPanel from "./components/ActivityPanel.jsx";
+import Footer from "./components/Footer.jsx";
 
-import { useState } from "react";
-
-import Header from "./components/Header";
-import Hero from "./components/Hero";
-import FeaturedBook from "./components/FeaturedBook";
-import Stats from "./components/Stats";
-import Recommendations from "./components/Recommendations";
-import SectionTitle from "./components/SectionTitle";
-import SearchBar from "./components/SearchBar";
-import FilterBar from "./components/FilterBar";
-import BookList from "./components/BookList";
-import Footer from "./components/Footer";
-import BookModal from "./components/BookModal";
-
-function App() {
-  const [categoriaSelecionada, setCategoriaSelecionada] = useState("Todos");
-  const [pesquisa, setPesquisa] = useState("");
-  const [ordenacao, setOrdenacao] = useState("padrao");
-
-  const [favoritos, setFavoritos] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("lumi-favoritos")) || [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [mostrarFavoritos, setMostrarFavoritos] = useState(false);
-  const [livroSelecionado, setLivroSelecionado] = useState(null);
-
-  function alternarFavorito(id) {
-    const novosFavoritos = favoritos.includes(id)
-      ? favoritos.filter((favorito) => favorito !== id)
-      : [...favoritos, id];
-
-    setFavoritos(novosFavoritos);
-
-    localStorage.setItem(
-      "lumi-favoritos",
-      JSON.stringify(novosFavoritos)
-    );
-  }
-
-  return (
-    <main className="min-h-screen bg-[#faf8f2]">
-      <Header quantidadeFavoritos={favoritos.length} />
-
-      <Hero />
-
-      <FeaturedBook />
-
-      <Stats />
-
-      <Recommendations abrirLivro={setLivroSelecionado} />
-
-      <SectionTitle />
-
-      <SearchBar
-        pesquisa={pesquisa}
-        setPesquisa={setPesquisa}
-      />
-
-      <FilterBar
-        categoriaSelecionada={categoriaSelecionada}
-        setCategoriaSelecionada={setCategoriaSelecionada}
-      />
-
-      <div className="mx-auto mt-4 mb-12 flex max-w-7xl flex-col justify-between gap-6 border-y border-[#e5ded2] px-8 py-7 sm:flex-row sm:items-center">
-        <button
-          onClick={() => setMostrarFavoritos(!mostrarFavoritos)}
-          className={`flex items-center justify-center gap-3 rounded-full border px-7 py-3.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-1 ${
-            mostrarFavoritos
-              ? "border-red-500 bg-red-500 text-white shadow-lg"
-              : "border-[#d8d0c2] bg-white text-[#53635b] hover:border-red-400 hover:text-red-500"
-          }`}
-        >
-          {mostrarFavoritos
-            ? "♥ Ver todos os livros"
-            : "♡ Meus favoritos"}
-
-          {!mostrarFavoritos && (
-            <span className="text-xs text-stone-400">
-              ({favoritos.length})
-            </span>
-          )}
-        </button>
-
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-          <label
-            htmlFor="ordenacao"
-            className="text-xs font-bold uppercase tracking-widest text-[#53635b]"
-          >
-            Organizar catálogo
-          </label>
-
-          <select
-            id="ordenacao"
-            value={ordenacao}
-            onChange={(e) => setOrdenacao(e.target.value)}
-            className="min-w-[190px] rounded-md border border-[#ded7ca] bg-white px-5 py-3.5 text-sm text-[#172d27] outline-none transition hover:border-[#a47743] focus:border-[#a47743]"
-          >
-            <option value="padrao">Ordem padrão</option>
-            <option value="titulo">Livro (A–Z)</option>
-            <option value="autor">Autor (A–Z)</option>
-          </select>
-        </div>
-      </div>
-
-      <BookList
-        categoriaSelecionada={categoriaSelecionada}
-        pesquisa={pesquisa}
-        favoritos={favoritos}
-        alternarFavorito={alternarFavorito}
-        mostrarFavoritos={mostrarFavoritos}
-        abrirLivro={setLivroSelecionado}
-        ordenacao={ordenacao}
-      />
-
-      <Footer />
-
-      <BookModal
-        livro={livroSelecionado}
-        fecharModal={() => setLivroSelecionado(null)}
-        favorito={
-          livroSelecionado
-            ? favoritos.includes(livroSelecionado.id)
-            : false
-        }
-        alternarFavorito={alternarFavorito}
-      />
-    </main>
-  );
+export default function App() {
+const [activeGenre, setActiveGenre] = useState("Todos");
+const [loans, setLoans] = useState([]);
+const [darkMode, setDarkMode] = useState(false);
+const filteredBooks = useMemo(() => {
+if (activeGenre === "Todos") return books;
+return books.filter((book) => book.genre === activeGenre);
+}, [activeGenre]);
+function handleLoan(book) {
+const alreadyLoaned = loans.some((loan) => loan.id === book.id);
+if (alreadyLoaned || !book.available) return;
+setLoans((current) => [...current, book]);
+emit({
+id: Date.now(),
+message: `Empréstimo realizado: ${book.title}`,
+date: new Date().toLocaleString("pt-BR"),
+});
 }
-
-export default App;
+function handleReturn(book) {
+setLoans((current) => current.filter((loan) => loan.id !== book.id));
+emit({
+id: Date.now(),
+message: `Livro devolvido: ${book.title}`,
+date: new Date().toLocaleString("pt-BR"),
+});
+}
+return (
+<div className={darkMode ? "dark min-h-screen" : "min-h-screen"}>
+<div className="min-h-screen bg-[#f6f3eb] transition-colors dark:bg-[#18221b]">
+<Header
+loanCount={loans.length}
+darkMode={darkMode}
+onToggleTheme={() => setDarkMode((current) => !current)}
+/>
+<main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
+<section>
+<p className="mb-2 text-sm font-bold uppercase tracking-[0.2em] text-[#a56d4d]">
+Catálogo
+</p>
+<h2 className="text-3xl font-bold text-[#28352b] dark:text-[#f5f0e4]">
+Encontre sua próxima leitura
+</h2>
+<p className="mt-2 max-w-2xl text-[#6e766b] dark:text-[#c3cbbf]">
+Explore os livros disponíveis e consulte a situação de cada título.
+</p>
+</section>
+<section>
+<FilterBar
+genres={genres}
+activeGenre={activeGenre}
+onChangeGenre={setActiveGenre}
+/>
+<BookGrid
+books={filteredBooks}
+loans={loans}
+onLoan={handleLoan}
+/>
+</section>
+<div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+<LoanPanel loans={loans} onReturn={handleReturn} />
+<ActivityPanel />
+</div>
+<ReservationForm />
+</main>
+<Footer />
+</div>
+</div>
+);
+}
